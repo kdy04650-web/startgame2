@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>잠자리 잡기 게임 🪰🌙</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Press Start 2P', cursive;
+    color: #fff;
+    user-select: none;
+  }
+
+  /* === 하늘 애니메이션 === */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(to top, #0b1d3a 0%, #264b7a 40%, #7ac5ff 100%);
+    background-size: 200% 100%;
+    animation: skyMove 60s linear infinite;
+    z-index: -3;
+  }
+
+  @keyframes skyMove {
+    0% { background-position: 0 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  /* === 구름 === */
+  .cloud {
+    position: absolute;
+    top: 50px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 50%;
+    box-shadow:
+      30px 10px 30px 10px rgba(255,255,255,0.8),
+      60px 20px 40px 20px rgba(255,255,255,0.6);
+    width: 80px;
+    height: 40px;
+    opacity: 0.8;
+    animation: cloudMove 80s linear infinite;
+    z-index: -2;
+  }
+
+  @keyframes cloudMove {
+    0% { left: -200px; }
+    100% { left: 110vw; }
+  }
+
+  /* === 달 === */
+  #moon {
+    position: absolute;
+    top: 60px;
+    right: 80px;
+    width: 70px;
+    height: 70px;
+    background: #fff9c4;
+    border-radius: 50%;
+    box-shadow: 0 0 25px 10px #fff9c4;
+    z-index: -1;
+  }
+
+  /* === 들판 === */
+  #ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 100px;
+    background: linear-gradient(to top, #4f7a35, #84b85a);
+    z-index: 1;
+  }
+
+  /* === 별 반짝이기 === */
+  .sparkle {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    width: 3px;
+    height: 3px;
+    opacity: 0.8;
+    animation: twinkle 2s infinite ease-in-out;
+    z-index: 0;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.9; transform: scale(1); }
+    50% { opacity: 0.2; transform: scale(0.6); }
+  }
+
+  /* === 잠자리 === */
+  .dragonfly {
+    position: absolute;
+    width: 28px;
+    height: 12px;
+    background: linear-gradient(to right, #ffb6c1 50%, #fff 50%);
+    border-radius: 6px;
+    box-shadow: 0 0 5px 1px rgba(255,255,255,0.6);
+    cursor: pointer;
+    transform: rotate(10deg);
+    animation: flyDown 3s linear forwards;
+    z-index: 2;
+  }
+
+  .dragonfly::before, .dragonfly::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    width: 20px;
+    height: 6px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 6px;
+  }
+
+  .dragonfly::before {
+    left: -5px;
+    transform: rotate(-20deg);
+  }
+  .dragonfly::after {
+    right: -5px;
+    transform: rotate(20deg);
+  }
+
+  @keyframes flyDown {
+    0% { transform: translateY(0) rotate(10deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(-10deg); opacity: 0; }
+  }
+
+  /* === UI === */
+  #scoreBoard, #timer {
+    position: absolute;
+    top: 10px;
+    font-size: 12px;
+    text-shadow: 1px 1px 2px #000;
+    z-index: 3;
+  }
+
+  #scoreBoard { left: 10px; }
+  #timer { right: 10px; }
+
+  #message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 16px;
+    color: #fff;
+    text-shadow: 0 0 10px #fff;
+    display: none;
+    animation: fade 1s ease;
+    z-index: 3;
+  }
+
+  @keyframes fade {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  #gameOver {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    border-radius: 10px;
+    display: none;
+    text-align: center;
+    z-index: 4;
+  }
+
+  button {
+    font-family: inherit;
+    background: #ffcc00;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #ffe680;
+  }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="moon"></div>
+  <div class="cloud" style="top:80px; animation-delay:0s;"></div>
+  <div class="cloud" style="top:120px; animation-delay:20s; opacity:0.6;"></div>
+  <div class="cloud" style="top:60px; animation-delay:40s; opacity:0.7;"></div>
+  <div id="ground"></div>
+
+  <div id="scoreBoard">점수: <span id="score">0</span></div>
+  <div id="timer">남은 시간: <span id="time">20</span>s</div>
+  <div id="message">잡았다! 🪰✨</div>
+  <div id="gameOver">
+    <p>게임 종료!<br>당신의 점수는 <span id="finalScore"></span>점 🎉</p>
+    <button onclick="startGame()">다시하기</button>
+  </div>
+</div>
+
+<script>
+  const game = document.getElementById('game');
+  const scoreEl = document.getElementById('score');
+  const timeEl = document.getElementById('time');
+  const messageEl = document.getElementById('message');
+  const gameOverEl = document.getElementById('gameOver');
+  const finalScoreEl = document.getElementById('finalScore');
+
+  let score = 0;
+  let time = 20;
+  let timer;
+  let spawnInterval;
+  let playing = false;
+
+  // 반짝이는 별 생성
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.classList.add('sparkle');
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = Math.random() * 50 + 'vh';
+    s.style.animationDelay = Math.random() * 2 + 's';
+    game.appendChild(s);
+  }
+
+  function createDragonfly() {
+    const d = document.createElement('div');
+    d.classList.add('dragonfly');
+    const x = Math.random() * (window.innerWidth - 40);
+    d.style.left = x + 'px';
+    d.style.top = '-20px';
+
+    d.addEventListener('click', () => {
+      if (!playing) return;
+      score++;
+      scoreEl.textContent = score;
+      showMessage();
+      d.remove();
+    });
+
+    game.appendChild(d);
+
+    setTimeout(() => {
+      if (game.contains(d)) d.remove();
+    }, 3000);
+  }
+
+  function showMessage() {
+    messageEl.style.display = 'block';
+    setTimeout(() => messageEl.style.display = 'none', 600);
+  }
+
+  function startGame() {
+    score = 0;
+    time = 20;
+    scoreEl.textContent = score;
+    timeEl.textContent = time;
+    gameOverEl.style.display = 'none';
+    playing = true;
+
+    timer = setInterval(() => {
+      time--;
+      timeEl.textContent = time;
+      if (time <= 0) endGame();
+    }, 1000);
+
+    spawnInterval = setInterval(createDragonfly, 400); // 중간 난이도
+  }
+
+  function endGame() {
+    playing = false;
+    clearInterval(timer);
+    clearInterval(spawnInterval);
+    document.querySelectorAll('.dragonfly').forEach(d => d.remove());
+    finalScoreEl.textContent = score;
+    gameOverEl.style.display = 'block';
+  }
+
+  startGame();
+</script>
+</body>
+</html>
